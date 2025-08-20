@@ -1,0 +1,17 @@
+[Unit]
+Description=Weston Wayland Compositor
+After=multi-user.target
+Wants=seatd.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/weston --log=/var/log/weston.log
+Restart=on-failure
+RestartSec=5
+User=weston
+Group=weston
+Environment="XDG_RUNTIME_DIR=/run/user/1000"
+PAMName=login
+
+[Install]
+WantedBy=graphical.target

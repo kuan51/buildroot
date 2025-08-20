@@ -1,0 +1,45 @@
+#!/bin/sh
+#
+# Start Weston Wayland compositor
+#
+
+start() {
+    printf "Starting Weston: "
+    
+    # Set up runtime directory
+    mkdir -p /run/user/1000
+    chmod 0700 /run/user/1000
+    
+    # Start Weston on tty7
+    openvt -c 7 -s -f -- su - buildroot -c "XDG_RUNTIME_DIR=/run/user/1000 weston --tty=7 --log=/var/log/weston.log" &
+    
+    [ $? = 0 ] && echo "OK" || echo "FAIL"
+}
+
+stop() {
+    printf "Stopping Weston: "
+    killall weston 2>/dev/null
+    [ $? = 0 ] && echo "OK" || echo "FAIL"
+}
+
+restart() {
+    stop
+    start
+}
+
+case "$1" in
+    start)
+        start
+        ;;
+    stop)
+        stop
+        ;;
+    restart|reload)
+        restart
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+esac
+
+exit $?
